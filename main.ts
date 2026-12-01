@@ -16,8 +16,19 @@ const LINE =
   "You call it a spin cycle; I call it the only ten minutes anyone lets me scream at 1,200 rpm.";
 
 function deliver(): void {
+  // Guard the gate's 1–280 character limit up front, so a future edit to
+  // the line fails loudly here instead of being rejected at intake.
+  if (LINE.length < 1 || LINE.length > 280) {
+    throw new Error(`line must be 1-280 characters, got ${LINE.length}`);
+  }
+  // The entry must stay a single line: an embedded newline in the line
+  // would silently turn it into two lines, so reject that here too.
+  if (LINE.includes("\n")) {
+    throw new Error("line must be a single line (no newline characters)");
+  }
   // One line, one newline, nothing else: the gate wants a single
   // standalone line of 1–280 characters and the judge reads it cold.
+  // Make sure the destination folder exists before writing into it.
   mkdirSync(dirname(OUTPUT_PATH), { recursive: true });
   writeFileSync(OUTPUT_PATH, `${LINE}\n`, "utf8");
 }
